@@ -9,7 +9,7 @@
     ['Performance Tuner', 'Module 4', 'Key concepts: joins, views, indexes, transactions, ACID, concurrency.'],
     ['System Guardian', 'Module 5', 'Security, integrity, normal forms, scaling and recovery.']
   ];
-  var KEY = 'cineseat-db-v1', FKEY = 'cineseat-flags-v1';
+  var KEY = 'cinemahub-db-v1', FKEY = 'cinemahub-flags-v1';
   var SQLJS, db, xlog = [], lit = {}, flags = {};
   var S = { tab: 'use', sub: { inside: 'tables', brk: 'clash' }, f: { q: '', genre: '', lang: '', sort: 'title' }, movie: null, show: null, sel: [], tableShown: null, ask: 'SELECT title, minutes FROM movies WHERE minutes > 120 ORDER BY minutes', askOut: null, msg: '' };
   var LAB = {};
@@ -175,17 +175,17 @@
   }
   function diagram() {
     var B = { movies: [20, 20, ['id PK', 'title', 'genre', 'language', 'minutes']], theatres: [20, 230, ['id PK', 'name', 'city']], shows: [300, 110, ['id PK', 'movie_id FK', 'theatre_id FK', 'starts_at', 'price']], customers: [580, 20, ['id PK', 'name', 'wallet']], bookings: [580, 200, ['id PK', 'customer_id FK', 'show_id FK', 'seat', 'price_paid']] };
-    var W = 200, svg = '<svg viewBox="0 0 800 370" width="100%" role="img" aria-label="ER diagram of CineSeat: movies and theatres link to shows; shows and customers link to bookings" style="max-width:800px;display:block;margin:8px auto">';
+    var W = 200, svg = '<svg viewBox="0 0 800 370" width="100%" role="img" aria-label="ER diagram of CinemaHub: movies and theatres link to shows; shows and customers link to bookings" style="max-width:800px;display:block;margin:8px auto">';
     function mid(t, side) { var b = B[t], h = 30 + b[2].length * 22; return side === 'r' ? [b[0] + W, b[1] + h / 2] : side === 'l' ? [b[0], b[1] + h / 2] : [b[0] + W / 2, b[1]]; }
     [['movies', 'r', 'shows', 'l', 'movie_id'], ['theatres', 'r', 'shows', 'l', 'theatre_id'], ['shows', 'r', 'bookings', 'l', 'show_id'], ['customers', 'l', 'bookings', 'l', 'customer_id']].forEach(function (c) {
       var a = mid(c[0], c[1]), z = mid(c[2], c[3]), mx = (a[0] + z[0]) / 2;
-      if (c[0] === 'customers') { svg += '<path d="M' + a[0] + ' ' + a[1] + ' C ' + (a[0] - 60) + ' ' + a[1] + ' ' + (z[0] - 60) + ' ' + z[1] + ' ' + z[0] + ' ' + z[1] + '" fill="none" stroke="#6b73a3" stroke-width="2"/>'; }
-      else svg += '<path d="M' + a[0] + ' ' + a[1] + ' C ' + mx + ' ' + a[1] + ' ' + mx + ' ' + z[1] + ' ' + z[0] + ' ' + z[1] + '" fill="none" stroke="#6b73a3" stroke-width="2"/>';
+      if (c[0] === 'customers') { svg += '<path d="M' + a[0] + ' ' + a[1] + ' C ' + (a[0] - 60) + ' ' + a[1] + ' ' + (z[0] - 60) + ' ' + z[1] + ' ' + z[0] + ' ' + z[1] + '" fill="none" stroke="#94a3b8" stroke-width="2"/>'; }
+      else svg += '<path d="M' + a[0] + ' ' + a[1] + ' C ' + mx + ' ' + a[1] + ' ' + mx + ' ' + z[1] + ' ' + z[0] + ' ' + z[1] + '" fill="none" stroke="#94a3b8" stroke-width="2"/>';
     });
     Object.keys(B).forEach(function (t) {
       var b = B[t], h = 30 + b[2].length * 22;
-      svg += '<rect x="' + b[0] + '" y="' + b[1] + '" width="' + W + '" height="' + h + '" rx="10" fill="#161a33" stroke="#46508f" stroke-width="2"/><rect x="' + b[0] + '" y="' + b[1] + '" width="' + W + '" height="30" rx="10" fill="#2a3070"/><text x="' + (b[0] + 12) + '" y="' + (b[1] + 20) + '" font-size="15" font-weight="700" fill="#ffd98a">' + t + '</text>';
-      b[2].forEach(function (c, i) { svg += '<text x="' + (b[0] + 12) + '" y="' + (b[1] + 48 + i * 22) + '" font-size="14" fill="#dfe3ff">' + c + '</text>'; });
+      svg += '<rect x="' + b[0] + '" y="' + b[1] + '" width="' + W + '" height="' + h + '" rx="10" fill="#ffffff" stroke="#b9bff7" stroke-width="2"/><rect x="' + b[0] + '" y="' + b[1] + '" width="' + W + '" height="30" rx="10" fill="#e4e7fd"/><text x="' + (b[0] + 12) + '" y="' + (b[1] + 20) + '" font-size="15" font-weight="700" fill="#312e81">' + t + '</text>';
+      b[2].forEach(function (c, i) { svg += '<text x="' + (b[0] + 12) + '" y="' + (b[1] + 48 + i * 22) + '" font-size="14" fill="#1f2937">' + c + '</text>'; });
     });
     return svg + '</svg>';
   }
@@ -316,7 +316,7 @@
       ['One sheet versus linked tables', 'Normalisation', 5, 'Normalise a design'],
       ['Crash and restore', 'Commit, log and backup', 5, 'Understand recovery']
     ];
-    var h = '<h2>Build map</h2><p>Everything you used here is built from five modules of this course. By the end you will be able to <b>design, query, protect and speed up the database behind an app like CineSeat</b>.</p><div class="tw"><table><thead><tr><th>What you saw</th><th>What the database did</th><th>Module</th><th>You will learn to</th></tr></thead><tbody>' +
+    var h = '<h2>Build map</h2><p>Everything you used here is built from five modules of this course. By the end you will be able to <b>design, query, protect and speed up the database behind an app like CinemaHub</b>.</p><div class="tw"><table><thead><tr><th>What you saw</th><th>What the database did</th><th>Module</th><th>You will learn to</th></tr></thead><tbody>' +
       rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td><span class="pill k">' + r[2] + ' \u00B7 ' + MODS[r[2] - 1][0] + '</span></td><td>' + r[3] + '</td></tr>'; }).join('') + '</tbody></table></div>' +
       '<div class="note ok">Open the X-ray after any action and read the coloured tag. <span class="tag DDL">DDL</span> builds the tables, <span class="tag DML">DML</span> changes rows, <span class="tag DQL">DQL</span> reads, <span class="tag TCL">TCL</span> groups steps, <span class="tag DCL">DCL</span> controls who may do what.</div>';
     $('view').innerHTML = h;
@@ -342,7 +342,7 @@
       } catch (e) { X(db, 'ROLLBACK', [], { say: 'Undone.' }); S.msg = esc(e.message); S.msgKind = 'bad'; }
       render();
     },
-    reload: function () { try { sessionStorage.setItem('cineseat-reload', '1'); } catch (e) {} location.reload(); },
+    reload: function () { try { sessionStorage.setItem('cinemahub-reload', '1'); } catch (e) {} location.reload(); },
     reset: function () { try { localStorage.removeItem(KEY); localStorage.removeItem(FKEY); } catch (e) {} flags = {}; lit = {}; db = freshDb(); save(); S.movie = S.show = null; S.sel = []; S.msg = 'Your data was reset to the starting state.'; S.msgKind = ''; xlog = []; drawX(); render(); },
     tbl: function (d) { S.tableShown = d.t; X(db, 'SELECT * FROM ' + d.t + ' LIMIT 5', [], { say: 'Read the first rows of ' + d.t + '.', mod: 2, note: 'Each table holds one kind of thing. Each row is one thing, each column one fact.' }); render(); },
     run: function () {
@@ -404,7 +404,7 @@
   /* ---------- start ---------- */
   initSqlJs({ locateFile: function (f) { return 'vendor/' + f; } }).then(function (lib) {
     SQLJS = lib; loadFlags(); openDb();
-    try { if (sessionStorage.getItem('cineseat-reload')) { sessionStorage.removeItem('cineseat-reload'); mark('reload'); S.msg = 'The page was wiped and rebuilt, but your data is back. Open My bookings below. The browser forgot, the database remembered.'; S.msgKind = 'ok'; light(1, 'The page forgot everything on reload. The database still had your bookings.'); log({ tag: 'DQL', say: 'After the reload, the app read your bookings back from the saved database.', sql: 'SELECT ... FROM bookings WHERE customer_id = 1', ms: 0, err: null }); } } catch (e) {}
+    try { if (sessionStorage.getItem('cinemahub-reload')) { sessionStorage.removeItem('cinemahub-reload'); mark('reload'); S.msg = 'The page was wiped and rebuilt, but your data is back. Open My bookings below. The browser forgot, the database remembered.'; S.msgKind = 'ok'; light(1, 'The page forgot everything on reload. The database still had your bookings.'); log({ tag: 'DQL', say: 'After the reload, the app read your bookings back from the saved database.', sql: 'SELECT ... FROM bookings WHERE customer_id = 1', ms: 0, err: null }); } } catch (e) {}
     render(); drawX();
     window.__cine = { ready: true };
   }, function (e) { $('view').innerHTML = '<div class="note bad">Could not start the database engine: ' + esc(e && e.message || e) + '</div>'; });

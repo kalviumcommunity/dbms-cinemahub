@@ -1,4 +1,4 @@
-/* Schema and seed data for the CineSeat main database. Plain SQL, shown to students in "Look inside". */
+/* Schema and seed data for the CinemaHub main database. Plain SQL, shown to students in "Look inside". */
 window.CINE_SCHEMA = `
 PRAGMA foreign_keys = ON;
 CREATE TABLE movies (

@@ -1,4 +1,4 @@
-# CineSeat
+# CinemaHub
 
 Static site for DBMS Module 1, lesson 1. A movie ticket app with a real SQLite database running in the browser (sql.js 1.17.0, bundled in `vendor/`).
 
