@@ -52,7 +52,7 @@ textarea{width:100%;font-family:"JetBrains Mono",monospace;font-size:13px;min-he
 .poster{height:104px;display:grid;place-items:center;font-size:42px;position:relative}
 .poster.Drama{background:#ede9fe}.poster.Sports{background:#dcfce7}.poster.Comedy{background:#fef3c7}
 .poster.Thriller{background:#fee2e2}.poster.Family{background:#e0f2fe}
-.cmeta{padding:8px 11px 11px}.card b{display:block;color:#fff;font-size:14px;line-height:1.25}.card span{font-size:12px;color:var(--mute)}
+.cmeta{padding:8px 11px 11px}.card b{display:block;color:var(--ink);font-size:14px;line-height:1.25;overflow-wrap:anywhere}.card span{font-size:12px;color:var(--mute)}
 .showcard{padding:12px 14px}
 .showcard b{font-size:15px}.showcard .pr{color:#4f46e5;font-weight:800}
 .screen{margin:18px auto 6px;max-width:360px;height:30px;border-radius:50% 50% 0 0/100% 100% 0 0;background:#eef0fd;border-top:3px solid #6366f1;text-align:center;font-size:10px;letter-spacing:.4em;color:#4f46e5;padding-top:7px}
