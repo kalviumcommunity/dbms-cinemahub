@@ -13,6 +13,7 @@
   var SQLJS, db, xlog = [], lit = {}, flags = {};
   var S = { tab: 'use', sub: { inside: 'tables', brk: 'clash' }, f: { q: '', genre: '', lang: '', sort: 'title' }, movie: null, show: null, sel: [], tableShown: null, ask: 'SELECT title, minutes FROM movies WHERE minutes > 120 ORDER BY minutes', askOut: null, msg: '' };
   var LAB = {};
+  var EMO = { Drama: '\uD83C\uDF27\uFE0F', Sports: '\uD83C\uDFCF', Comedy: '\uD83C\uDF75', Thriller: '\uD83D\uDD75\uFE0F', Family: '\uD83C\uDFEE' };
 
   /* ---------- storage ---------- */
   function b64(u8) { var s = '', i; for (i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); }
@@ -86,15 +87,15 @@
     var h = '<h2>Use the app</h2><p class="muted">Four missions. Watch the X-ray on the right after every click.</p><div class="missions">' +
       missions.map(function (m) { return '<div class="mi' + (flags[m[0]] ? ' done' : '') + '"><b>' + m[1] + '</b>' + m[2] + '</div>'; }).join('') + '</div>';
     if (S.msg) h += '<div class="note ' + (S.msgKind || '') + '" role="status">' + S.msg + '</div>';
-    h += '<div class="row"><b>Your wallet: ' + money(wallet()) + '</b><button class="btn" data-a="reload">Reload page</button><button class="btn" data-a="reset">Reset my data</button></div>';
+    h += '<div class="row"><span class="wallet"><small>WALLET</small>Your wallet: ' + money(wallet()) + '</span><button class="btn" data-a="reload">Reload page</button><button class="btn" data-a="reset">Reset my data</button></div>';
     h += '<h3>1. Find a movie</h3><div class="row"><input id="fq" data-f="q" placeholder="Search a title" aria-label="Search a title" value="' + esc(S.f.q) + '">' +
       sel('genre', 'Genre', ['', 'Comedy', 'Drama', 'Family', 'Sports', 'Thriller']) + sel('lang', 'Language', ['', 'English', 'Hindi', 'Tamil']) +
       '<select data-f="sort" aria-label="Sort by">' + [['title', 'Sort: title'], ['minutes', 'Sort: length'], ['genre', 'Sort: genre']].map(function (o) { return '<option value="' + o[0] + '"' + (S.f.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>';
     var mv = movieQuery(false);
-    h += '<div class="cards">' + mv.rows.map(function (r) { return '<button class="card' + (S.movie === r[0] ? ' on' : '') + '" data-a="movie" data-id="' + r[0] + '"><b>' + esc(r[1]) + '</b><span>' + esc(r[2]) + ' \u00B7 ' + esc(r[3]) + ' \u00B7 ' + r[4] + ' min</span></button>'; }).join('') + (mv.rows.length ? '' : '<p class="muted">No movie matches. The database returned zero rows.</p>') + '</div>';
+    h += '<div class="cards">' + mv.rows.map(function (r) { return '<button class="card' + (S.movie === r[0] ? ' on' : '') + '" data-a="movie" data-id="' + r[0] + '"><div class="poster ' + esc(r[2]) + '" aria-hidden="true">' + (EMO[r[2]] || '\uD83C\uDF9E\uFE0F') + '</div><div class="cmeta"><b>' + esc(r[1]) + '</b><span>' + esc(r[2]) + ' \u00B7 ' + esc(r[3]) + ' \u00B7 ' + r[4] + ' min</span></div></button>'; }).join('') + (mv.rows.length ? '' : '<p class="muted">No movie matches. The database returned zero rows.</p>') + '</div>';
     if (S.movie) {
       var sh = Q('SELECT s.id, t.name, t.city, s.starts_at, s.price FROM shows s JOIN theatres t ON t.id = s.theatre_id WHERE s.movie_id = ? ORDER BY s.starts_at', [S.movie]);
-      h += '<h3>2. Pick a show</h3><div class="cards">' + sh.map(function (r) { return '<button class="card' + (S.show === r[0] ? ' on' : '') + '" data-a="show" data-id="' + r[0] + '"><b>' + esc(r[3].slice(5)) + ' \u00B7 ' + money(r[4]) + '</b><span>' + esc(r[1]) + ', ' + esc(r[2]) + '</span></button>'; }).join('') + '</div>';
+      h += '<h3>2. Pick a show</h3><div class="cards">' + sh.map(function (r) { return '<button class="card showcard' + (S.show === r[0] ? ' on' : '') + '" data-a="show" data-id="' + r[0] + '"><b>' + esc(r[3].slice(5)) + ' \u00B7 <span class="pr">' + money(r[4]) + '</span></b><span>' + esc(r[1]) + ', ' + esc(r[2]) + '</span></button>'; }).join('') + '</div>';
     }
     if (S.show) h += seatMap();
     h += myBookings();
@@ -120,7 +121,7 @@
       h += '<span class="rl">' + r + '</span>';
       for (var n = 1; n <= 6; n++) { var s = r + n, t = taken[s], on = S.sel.indexOf(s) >= 0; h += '<button class="seat' + (t ? ' taken' : '') + (on ? ' sel' : '') + '" ' + (t ? 'disabled aria-label="Seat ' + s + ' booked"' : 'data-a="seat" data-s="' + s + '" aria-label="Seat ' + s + (on ? ' selected' : '') + '"') + '>' + s + '</button>'; }
     });
-    h += '</div><div class="legend"><span>White: free</span><span>Purple: yours</span><span>Grey: booked</span></div>';
+    h += '</div><div class="legend"><span>Free</span><span>Yours</span><span>Booked</span></div>';
     h += '<div class="row"><button class="btn pri" data-a="book"' + (S.sel.length ? '' : ' disabled') + '>Book ' + S.sel.length + ' seat' + (S.sel.length === 1 ? '' : 's') + ' (' + money(S.sel.length * info[0]) + ')</button></div>';
     return h;
   }
@@ -128,7 +129,7 @@
     var r = Q('SELECT b.id, m.title, t.name, s.starts_at, b.seat, b.price_paid FROM bookings b JOIN shows s ON s.id = b.show_id JOIN movies m ON m.id = s.movie_id JOIN theatres t ON t.id = s.theatre_id WHERE b.customer_id = 1 ORDER BY b.id');
     var h = '<h3>My bookings</h3>';
     if (!r.length) return h + '<p class="muted">No bookings yet. Book a ticket above.</p>';
-    return h + '<div class="tw"><table><thead><tr><th>#</th><th>Movie</th><th>Theatre</th><th>Show</th><th>Seat</th><th>Paid</th><th></th></tr></thead><tbody>' + r.map(function (x) { return '<tr><td>' + x[0] + '</td><td>' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td><td>' + esc(x[3].slice(5)) + '</td><td>' + x[4] + '</td><td>' + money(x[5]) + '</td><td><button class="btn small" data-a="cancel" data-id="' + x[0] + '" data-p="' + x[5] + '">Cancel</button></td></tr>'; }).join('') + '</tbody></table></div>';
+    return h + '<div class="tix">' + r.map(function (x) { return '<div class="ticket"><div class="tmain"><b>' + esc(x[1]) + '</b><div>' + esc(x[2]) + ' \u00B7 ' + esc(x[3].slice(5)) + ' \u00B7 booking #' + x[0] + '</div></div><div class="tstub"><span class="seatno">' + x[4] + '</span><span class="pd">' + money(x[5]) + '</span><button class="btn small" data-a="cancel" data-id="' + x[0] + '" data-p="' + x[5] + '">Cancel</button></div></div>'; }).join('') + '</div>';
   }
   function book() {
     var price = Q('SELECT price FROM shows WHERE id = ?', [S.show])[0][0], total = S.sel.length * price, seats = S.sel.slice();
@@ -178,13 +179,13 @@
     function mid(t, side) { var b = B[t], h = 30 + b[2].length * 22; return side === 'r' ? [b[0] + W, b[1] + h / 2] : side === 'l' ? [b[0], b[1] + h / 2] : [b[0] + W / 2, b[1]]; }
     [['movies', 'r', 'shows', 'l', 'movie_id'], ['theatres', 'r', 'shows', 'l', 'theatre_id'], ['shows', 'r', 'bookings', 'l', 'show_id'], ['customers', 'l', 'bookings', 'l', 'customer_id']].forEach(function (c) {
       var a = mid(c[0], c[1]), z = mid(c[2], c[3]), mx = (a[0] + z[0]) / 2;
-      if (c[0] === 'customers') { svg += '<path d="M' + a[0] + ' ' + a[1] + ' C ' + (a[0] - 60) + ' ' + a[1] + ' ' + (z[0] - 60) + ' ' + z[1] + ' ' + z[0] + ' ' + z[1] + '" fill="none" stroke="#94a3b8" stroke-width="2"/>'; }
-      else svg += '<path d="M' + a[0] + ' ' + a[1] + ' C ' + mx + ' ' + a[1] + ' ' + mx + ' ' + z[1] + ' ' + z[0] + ' ' + z[1] + '" fill="none" stroke="#94a3b8" stroke-width="2"/>';
+      if (c[0] === 'customers') { svg += '<path d="M' + a[0] + ' ' + a[1] + ' C ' + (a[0] - 60) + ' ' + a[1] + ' ' + (z[0] - 60) + ' ' + z[1] + ' ' + z[0] + ' ' + z[1] + '" fill="none" stroke="#6b73a3" stroke-width="2"/>'; }
+      else svg += '<path d="M' + a[0] + ' ' + a[1] + ' C ' + mx + ' ' + a[1] + ' ' + mx + ' ' + z[1] + ' ' + z[0] + ' ' + z[1] + '" fill="none" stroke="#6b73a3" stroke-width="2"/>';
     });
     Object.keys(B).forEach(function (t) {
       var b = B[t], h = 30 + b[2].length * 22;
-      svg += '<rect x="' + b[0] + '" y="' + b[1] + '" width="' + W + '" height="' + h + '" rx="10" fill="#fff" stroke="#c7cbf7" stroke-width="2"/><rect x="' + b[0] + '" y="' + b[1] + '" width="' + W + '" height="30" rx="10" fill="#e4e7fd"/><text x="' + (b[0] + 12) + '" y="' + (b[1] + 20) + '" font-size="15" font-weight="700" fill="#3f42a8">' + t + '</text>';
-      b[2].forEach(function (c, i) { svg += '<text x="' + (b[0] + 12) + '" y="' + (b[1] + 48 + i * 22) + '" font-size="14" fill="#334155">' + c + '</text>'; });
+      svg += '<rect x="' + b[0] + '" y="' + b[1] + '" width="' + W + '" height="' + h + '" rx="10" fill="#161a33" stroke="#46508f" stroke-width="2"/><rect x="' + b[0] + '" y="' + b[1] + '" width="' + W + '" height="30" rx="10" fill="#2a3070"/><text x="' + (b[0] + 12) + '" y="' + (b[1] + 20) + '" font-size="15" font-weight="700" fill="#ffd98a">' + t + '</text>';
+      b[2].forEach(function (c, i) { svg += '<text x="' + (b[0] + 12) + '" y="' + (b[1] + 48 + i * 22) + '" font-size="14" fill="#dfe3ff">' + c + '</text>'; });
     });
     return svg + '</svg>';
   }
@@ -203,6 +204,7 @@
 
   /* 1. clash */
   function dClash() {
+    if (!LAB.clash) clashSetup('none');
     var L = LAB.clash, h = '<h3>Two people, one seat</h3><p>Asha and Ravi both open the seat map. Only seat <b>C6</b> is left. Their requests overlap. You play both of them, in order, to see what the database does.</p>' +
       '<div class="row"><label><input type="radio" name="cm" data-a="cmode" data-m="none"' + (!L || L.mode === 'none' ? ' checked' : '') + '> Table with no rule on seats</label><label><input type="radio" name="cm" data-a="cmode" data-m="unique"' + (L && L.mode === 'unique' ? ' checked' : '') + '> Table with a <code>UNIQUE (show_id, seat)</code> rule</label></div>';
     var s = L ? L.step : -1, st = [['Asha checks: is C6 free?', 0], ['Ravi checks: is C6 free?', 1], ['Asha books C6', 2], ['Ravi books C6', 3]];
