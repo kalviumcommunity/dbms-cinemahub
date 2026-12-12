@@ -36,12 +36,12 @@ CREATE TABLE bookings (
 `;
 window.CINE_SEED = `
 INSERT INTO movies (id, title, genre, language, minutes) VALUES
- (1, 'Monsoon Express', 'Drama', 'Hindi', 132),
- (2, 'The Last Inning', 'Sports', 'English', 118),
- (3, 'Midnight Chai', 'Comedy', 'Hindi', 105),
- (4, 'Skyline Heist', 'Thriller', 'English', 141),
- (5, 'Little Lanterns', 'Family', 'Tamil', 98),
- (6, 'Code Red Chennai', 'Thriller', 'Tamil', 126);
+ (1, '12th Fail', 'Drama', 'Hindi', 147),
+ (2, 'Challengers', 'Sports', 'English', 131),
+ (3, 'Stree 2', 'Comedy', 'Hindi', 147),
+ (4, 'Mission: Impossible - The Final Reckoning', 'Thriller', 'English', 169),
+ (5, 'Tourist Family', 'Family', 'Tamil', 128),
+ (6, 'Maharaja', 'Thriller', 'Tamil', 141);
 INSERT INTO theatres (id, name, city) VALUES
  (1, 'Starlight Cinema', 'Bengaluru'),
  (2, 'Orion Multiplex', 'Chennai'),

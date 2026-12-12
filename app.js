@@ -253,7 +253,7 @@
   }
   function messyStart() {
     var d = lab();
-    d.exec("CREATE TABLE sheet (id INTEGER PRIMARY KEY, customer TEXT, phone TEXT, movie TEXT, theatre TEXT, city TEXT, seat TEXT);INSERT INTO sheet (customer, phone, movie, theatre, city, seat) VALUES ('Asha','98450 11111','Monsoon Express','Starlight Cinema','Bengaluru','A1'),('Asha','98450 11111','The Last Inning','Starlight Cinema','Bengaluru','A3'),('Ravi','98860 22222','Monsoon Express','Starlight Cinema','Bengaluru','B3'),('Asha','98450 11111','Midnight Chai','Orion Multiplex','Chennai','C1'),('Ravi','98860 22222','Skyline Heist','Orion Multiplex','Chennai','B2')");
+    d.exec("CREATE TABLE sheet (id INTEGER PRIMARY KEY, customer TEXT, phone TEXT, movie TEXT, theatre TEXT, city TEXT, seat TEXT);INSERT INTO sheet (customer, phone, movie, theatre, city, seat) VALUES ('Asha','98450 11111','12th Fail','Starlight Cinema','Bengaluru','A1'),('Asha','98450 11111','Challengers','Starlight Cinema','Bengaluru','A3'),('Ravi','98860 22222','12th Fail','Starlight Cinema','Bengaluru','B3'),('Asha','98450 11111','Stree 2','Orion Multiplex','Chennai','C1'),('Ravi','98860 22222','Mission: Impossible - The Final Reckoning','Orion Multiplex','Chennai','B2')");
     LAB.messy = { db: d, step: 1, msg: 'Asha\'s phone number is typed in 3 rows. The theatre name and city are repeated too.', kind: '' };
     LAB.messy.view = X(d, 'SELECT id, customer, phone, movie, theatre, city FROM sheet', [], { lab: 1, say: 'Read the whole sheet.', mod: 5, note: 'A sheet that repeats facts is hard to keep correct.' });
   }
@@ -270,7 +270,7 @@
   }
   function rolesSetup() {
     var d = lab();
-    d.exec("CREATE TABLE shows (id INTEGER PRIMARY KEY, movie TEXT, price INTEGER);INSERT INTO shows VALUES (1,'Monsoon Express',220),(2,'The Last Inning',180),(3,'Skyline Heist',250);CREATE TABLE permissions (role TEXT, action TEXT);INSERT INTO permissions VALUES ('viewer','select'),('staff','select'),('staff','update'),('admin','select'),('admin','update'),('admin','delete')");
+    d.exec("CREATE TABLE shows (id INTEGER PRIMARY KEY, movie TEXT, price INTEGER);INSERT INTO shows VALUES (1,'12th Fail',220),(2,'Challengers',180),(3,'Mission: Impossible - The Final Reckoning',250);CREATE TABLE permissions (role TEXT, action TEXT);INSERT INTO permissions VALUES ('viewer','select'),('staff','select'),('staff','update'),('admin','select'),('admin','update'),('admin','delete')");
     return { db: d, role: 'viewer', msg: 'Pick an action.', kind: '', view: null };
   }
   function roleAct(k) {
@@ -371,7 +371,7 @@
     mfix1: function () { var L = LAB.messy, d = L.db; X(d, "UPDATE sheet SET phone = '99999 00000' WHERE id = 1", [], { lab: 1, say: 'Changed the phone on the first row only.', mod: 5 }); L.view = X(d, "SELECT customer, phone, COUNT(*) AS rows_with_this_phone FROM sheet WHERE customer = 'Asha' GROUP BY customer, phone", [], { lab: 1, say: 'Checked which phone numbers the sheet now holds for Asha.', mod: 5, note: 'One missed row and the data contradicts itself.' }); L.msg = 'Asha now has <b>two</b> phone numbers. Which one is right? The sheet cannot say.'; L.kind = 'bad'; L.step = 2; render(); },
     mclean: function () {
       var L = LAB.messy, d = lab();
-      d.exec("CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL);INSERT INTO customers VALUES (1,'Asha','98450 11111'),(2,'Ravi','98860 22222');CREATE TABLE seats (id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers (id), movie TEXT, seat TEXT);INSERT INTO seats (customer_id, movie, seat) VALUES (1,'Monsoon Express','A1'),(1,'The Last Inning','A3'),(2,'Monsoon Express','B3'),(1,'Midnight Chai','C1'),(2,'Skyline Heist','B2')");
+      d.exec("CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL);INSERT INTO customers VALUES (1,'Asha','98450 11111'),(2,'Ravi','98860 22222');CREATE TABLE seats (id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers (id), movie TEXT, seat TEXT);INSERT INTO seats (customer_id, movie, seat) VALUES (1,'12th Fail','A1'),(1,'Challengers','A3'),(2,'12th Fail','B3'),(1,'Stree 2','C1'),(2,'Mission: Impossible - The Final Reckoning','B2')");
       L.clean = d; L.view = X(d, 'SELECT c.name, c.phone, s.movie, s.seat FROM seats s JOIN customers c ON c.id = s.customer_id ORDER BY s.id', [], { lab: 1, say: 'Same bookings, but each phone number is stored once and linked.', mod: 5, note: 'Store each fact once and link to it.' }); L.msg = 'Same data, two tables. Asha\'s phone appears once, in <code>customers</code>.'; L.kind = ''; L.step = 3; render();
     },
     mfix2: function () { var L = LAB.messy, d = L.clean; X(d, "UPDATE customers SET phone = '99999 00000' WHERE id = 1", [], { lab: 1, say: 'Changed the phone in one place.', mod: 5 }); L.view = X(d, 'SELECT c.name, c.phone, s.movie, s.seat FROM seats s JOIN customers c ON c.id = s.customer_id ORDER BY s.id', [], { lab: 1, say: 'Every booking now shows the new phone.', mod: 5, note: 'One change in one place. The data cannot contradict itself.' }); L.msg = 'One update, and every booking shows the new number. Nothing can disagree.'; L.kind = 'ok'; L.step = 4; mark('d_messy'); render(); },
